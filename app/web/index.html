@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folio: Local Document Q&amp;A</title>
+  <meta name="description" content="Ask questions about your documents. Answers cite the file and page, and everything runs on this machine.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='2' fill='%231E4D4A'/%3E%3Crect x='10' y='9' width='12' height='2' fill='%23F5F1EA'/%3E%3Crect x='10' y='14' width='12' height='2' fill='%23F5F1EA'/%3E%3Crect x='10' y='19' width='8' height='2' fill='%23B5562B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="wordmark" href="/">
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        Folio
+      </a>
+      <nav class="topbar__nav" aria-label="Primary">
+        <a href="#add">Add documents</a>
+        <a href="#library">Library</a>
+        <a class="status" id="status" href="/health" title="Backend status">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span id="status-text">Checking…</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero__copy">
+        <p class="eyebrow">Private document Q&amp;A · runs on this machine</p>
+        <h1>Ask your documents.<br>Get the answer, <em>and the page it came from.</em></h1>
+        <p class="lede">
+          Add policies, handbooks or reports. Folio reads them, indexes every passage locally,
+          and answers only from what is written. If a document doesn't say it, Folio says so.
+        </p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#add">Add documents</a>
+          <a class="btn btn--ghost js-chat-link" href="http://localhost:8001">Open chat <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <ol class="steps" aria-label="How it works">
+        <li>
+          <span class="steps__num">01</span>
+          <div>
+            <h3>Read</h3>
+            <p>Text is extracted page by page from PDF, Word, plain text or Markdown files.</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__num">02</span>
+          <div>
+            <h3>Index</h3>
+            <p>Passages are embedded with <code id="embed-model">nomic-embed-text</code> and stored in a FAISS index on disk.</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__num">03</span>
+          <div>
+            <h3>Ask</h3>
+            <p>Follow-up questions keep their context. Every answer cites its source file and page.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="panel wrap" id="add" aria-labelledby="add-title">
+      <div class="panel__head">
+        <div>
+          <h2 id="add-title">Add documents</h2>
+          <p class="muted">Add one file, wait for it to be indexed, then add more. Or drop several at once; they're processed in order.</p>
+        </div>
+        <p class="muted small" id="limits">PDF, DOCX, TXT, MD · up to 25 MB each</p>
+      </div>
+
+      <label class="drop" id="drop" for="file-input">
+        <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt,.md">
+        <span class="drop__title">Drop files here, or <u>choose from your computer</u></span>
+        <span class="drop__hint">Scanned, image-only PDFs need OCR first. Their text can't be read.</span>
+      </label>
+
+      <ul class="queue" id="queue" aria-live="polite"></ul>
+
+      <div class="after" id="after" hidden>
+        <p id="after-text">All files are indexed.</p>
+        <div class="actions">
+          <button class="btn btn--ghost" type="button" id="add-more">Add more</button>
+          <a class="btn btn--primary js-chat-link" href="http://localhost:8001">Start chatting <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel wrap" id="library" aria-labelledby="library-title">
+      <div class="panel__head">
+        <div>
+          <h2 id="library-title">Library</h2>
+          <p class="muted" id="library-summary">Documents available to the chat.</p>
+        </div>
+        <button class="btn btn--quiet" type="button" id="refresh">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="library">
+          <thead>
+            <tr>
+              <th scope="col">Document</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Pages</th>
+              <th scope="col" class="num">Passages</th>
+              <th scope="col">Added</th>
+            </tr>
+          </thead>
+          <tbody id="library-body">
+            <tr><td colspan="5" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>
+      Answers by <code id="llm-model">-</code> through Ollama. Nothing leaves this computer.
+      <a href="/docs">API reference</a>
+    </p>
+  </footer>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

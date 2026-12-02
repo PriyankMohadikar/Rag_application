@@ -1,0 +1,6 @@
+# Normalize line endings; keep binary documents untouched
+* text=auto
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
